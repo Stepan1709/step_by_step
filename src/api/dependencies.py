@@ -2,7 +2,8 @@
 
 from typing import Annotated
 
-from fastapi import Depends, Query
+import httpx
+from fastapi import Depends, Query, Request
 
 
 class Pagination:
@@ -25,3 +26,11 @@ class Pagination:
 
 
 PaginationDep = Annotated[Pagination, Depends()]
+
+
+def get_http_client(request: Request) -> httpx.AsyncClient:
+    """Возвращает общий HTTP-клиент, созданный в lifespan приложения."""
+    return request.app.state.http_client
+
+
+HttpClientDep = Annotated[httpx.AsyncClient, Depends(get_http_client)]
