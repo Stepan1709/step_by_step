@@ -4,12 +4,14 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import httpx
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from src.api.courses import router as courses_router
 from src.api.demo import router as demo_router
 from src.api.submissions import router as submissions_router
 from src.db import engine
+from src.services.courses import CourseNotFoundError
 
 
 @asynccontextmanager
@@ -26,6 +28,14 @@ app = FastAPI(title="Step by Step School", lifespan=lifespan)
 app.include_router(courses_router)
 app.include_router(demo_router)
 app.include_router(submissions_router)
+
+
+@app.exception_handler(CourseNotFoundError)
+async def course_not_found_handler(
+    request: Request, exc: CourseNotFoundError
+) -> JSONResponse:
+    """Превращает доменную ошибку «курс не найден» в ответ 404."""
+    return JSONResponse(status_code=404, content={"detail": str(exc)})
 
 
 @app.get("/health", tags=["Служебные"], summary="Проверка работоспособности")
