@@ -9,14 +9,16 @@ from fastapi import FastAPI
 from src.api.courses import router as courses_router
 from src.api.demo import router as demo_router
 from src.api.submissions import router as submissions_router
+from src.db import engine
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Создаёт общий HTTP-клиент при старте и закрывает его при остановке."""
+    """Создаёт общий HTTP-клиент при старте, закрывает ресурсы при остановке."""
     app.state.http_client = httpx.AsyncClient(timeout=5)
     yield
     await app.state.http_client.aclose()
+    await engine.dispose()
 
 
 app = FastAPI(title="Step by Step School", lifespan=lifespan)
