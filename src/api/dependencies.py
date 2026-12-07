@@ -8,6 +8,7 @@ from fastapi import Depends, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.db import session_factory
+from src.services.content import ContentService
 from src.services.courses import CourseService
 
 
@@ -56,3 +57,11 @@ def get_course_service(session: SessionDep) -> CourseService:
 
 
 CourseServiceDep = Annotated[CourseService, Depends(get_course_service)]
+
+
+def get_content_service(session: SessionDep) -> ContentService:
+    """Собирает сервис модулей и уроков поверх сессии текущего запроса."""
+    return ContentService(session)
+
+
+ContentServiceDep = Annotated[ContentService, Depends(get_content_service)]

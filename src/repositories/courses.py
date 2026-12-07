@@ -2,8 +2,9 @@
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
-from src.models import Course
+from src.models import Course, Module
 
 
 class CourseRepository:
@@ -35,3 +36,12 @@ class CourseRepository:
     async def delete(self, course: Course) -> None:
         """Помечает курс на удаление (выполнится при commit)."""
         await self._session.delete(course)
+
+    async def get_with_content(self, course_id: int) -> Course | None:
+        """Возвращает курс сразу с модулями и уроками (без ленивой загрузки)."""
+        stmt = (
+            select(Course)
+            .where(Course.id == course_id)
+            .options(selectinload(Course.modules).selectinload(Module.lessons))
+        )
+        return await self._session.scalar(stmt)

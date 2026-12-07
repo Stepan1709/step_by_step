@@ -5,14 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.models import Course
 from src.repositories.courses import CourseRepository
 from src.schemas.courses import CourseCreate, CourseUpdate
-
-
-class CourseNotFoundError(Exception):
-    """Курс с указанным id не найден."""
-
-    def __init__(self, course_id: int) -> None:
-        super().__init__(f"Курс {course_id} не найден")
-        self.course_id = course_id
+from src.services.errors import CourseNotFoundError
 
 
 class CourseService:
