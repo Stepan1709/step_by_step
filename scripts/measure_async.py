@@ -25,6 +25,8 @@ async def measure_batch(client: httpx.AsyncClient, path: str) -> tuple[float, se
     responses = await asyncio.gather(
         *(client.get(path) for _ in range(PARALLEL_REQUESTS))
     )
+    for response in responses:
+        response.raise_for_status()
     elapsed = time.perf_counter() - started
     return elapsed, {response.status_code for response in responses}
 

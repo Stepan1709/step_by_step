@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 CourseLevel = Literal["beginner", "intermediate", "advanced"]
 
@@ -79,6 +79,8 @@ class CourseUpdate(BaseModel):
 
 class CourseRead(CourseBase):
     """Ответ API: данные курса вместе с полями, которые заполняет сервер."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     id: int
     created_at: datetime

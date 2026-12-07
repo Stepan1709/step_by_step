@@ -12,7 +12,7 @@ from src.api.dependencies import HttpClientDep
 router = APIRouter(prefix="/demo", tags=["Демо: async (глава 2)"])
 
 SLEEP_SECONDS = 2
-ZEN_URL = "https://httpbin.org/delay/1"
+ZEN_URL = "https://api.github.com/zen"
 
 
 @router.get("/sync-sleep", summary="def и time.sleep")
