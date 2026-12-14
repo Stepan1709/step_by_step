@@ -8,7 +8,7 @@ DATABASE_URL = os.getenv(
 )
 
 SECRET_KEY = os.getenv(
-    "SECRET_KEY", "f6e49a858a9a364f505b2514c1eab090bcb92a459fb0284e8b48f4264e0095af"
+    "SECRET_KEY", "dev-only-secret-key-do-not-use-in-production-0123456789"
 )
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
