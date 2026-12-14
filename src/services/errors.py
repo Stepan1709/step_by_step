@@ -19,3 +19,17 @@ class CourseModuleNotFoundError(NotFoundError):
     def __init__(self, module_id: int) -> None:
         super().__init__(f"Модуль {module_id} не найден")
         self.module_id = module_id
+
+
+class EmailAlreadyRegisteredError(Exception):
+    """Пользователь с таким email уже существует."""
+
+    def __init__(self) -> None:
+        super().__init__("Пользователь с таким email уже существует")
+
+
+class InvalidCredentialsError(Exception):
+    """Неверный email или пароль."""
+
+    def __init__(self) -> None:
+        super().__init__("Неверный email или пароль")

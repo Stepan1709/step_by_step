@@ -1,0 +1,30 @@
+"""Схемы регистрации, входа и профиля."""
+
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+
+class UserCreate(BaseModel):
+    """Данные для регистрации."""
+
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+
+class UserRead(BaseModel):
+    """Публичные данные пользователя (без хеша пароля)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    email: EmailStr
+    role: str
+    created_at: datetime
+
+
+class Token(BaseModel):
+    """Ответ на успешный вход."""
+
+    access_token: str
+    token_type: str = "bearer"

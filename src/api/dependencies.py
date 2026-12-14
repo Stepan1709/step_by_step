@@ -4,10 +4,14 @@ from collections.abc import AsyncIterator
 from typing import Annotated
 
 import httpx
-from fastapi import Depends, Query, Request
+from fastapi import Depends, HTTPException, Query, Request
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.db import session_factory
+from src.models import User
+from src.security import decode_access_token
+from src.services.auth import AuthService
 from src.services.content import ContentService
 from src.services.courses import CourseService
 
@@ -65,3 +69,36 @@ def get_content_service(session: SessionDep) -> ContentService:
 
 
 ContentServiceDep = Annotated[ContentService, Depends(get_content_service)]
+
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
+
+
+def get_auth_service(session: SessionDep) -> AuthService:
+    """Создаёт AuthService на сессии текущего запроса."""
+    return AuthService(session)
+
+
+AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
+
+
+async def get_current_user(
+    token: Annotated[str, Depends(oauth2_scheme)],
+    service: AuthServiceDep,
+) -> User:
+    """Достаёт пользователя по access-токену или отвечает 401."""
+    unauthorized = HTTPException(
+        status_code=401,
+        detail="Не удалось проверить токен",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    user_id = decode_access_token(token)
+    if user_id is None:
+        raise unauthorized
+    user = await service.get_user(user_id)
+    if user is None:
+        raise unauthorized
+    return user
+
+
+CurrentUserDep = Annotated[User, Depends(get_current_user)]
